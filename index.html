@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bs Make Appetizers</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#100e0c;color:#fbf1dc;font-family:Cairo,Tahoma,sans-serif}
+main{max-width:620px;margin:auto;padding:0 14px 120px}
+img{width:100%;display:block}
+h2{background:#f0b545;color:#1a1205;text-align:center;border-radius:12px;font-size:1.1rem;padding:6px;margin:28px 0 8px}
+.i{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #3a3021}
+.i span{flex:1}
+.i small{display:block;color:#f0b545;font-weight:800}
+.i b{min-width:20px;text-align:center}
+button{font:inherit;cursor:pointer;border:1px solid #f0b545;background:none;color:#f0b545;border-radius:9px;min-width:36px;height:36px}
+label{display:block;margin-top:12px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;padding:9px;margin-top:4px;background:#1c1813;color:#fbf1dc;border:1px solid #3a3021;border-radius:9px}
+.go{display:block;width:100%;height:auto;padding:12px;margin-top:16px;background:#f0b545;color:#1a1205;font-weight:800;text-align:center;text-decoration:none;border-radius:9px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#1c1813;border-top:2px solid #f0b545;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#bar a{color:#1a1205;background:#f0b545;border-radius:9px;padding:6px 18px;text-decoration:none;font-weight:800}
+#dep{background:#1c1813;border:2px solid #f0b545;border-radius:12px;padding:10px;text-align:center;font-weight:800;margin-top:16px}
+#msg{color:#f0b545}
+</style>
+</head>
+<body>
+<main>
+<img src="header.jpg" alt="Bs Make Appetizers">
+<p style="text-align:center">مقبلات ووجبات ومعجنات بيتية في سرت. اختار طلبك، حدد الوقت، ونوصلولك أو تعدي تاخذه.</p>
+<div id="menu"></div>
+<h2 id="order">أكمل الحجز</h2>
+<label>الاسم<input id="name"></label>
+<label>رقم التلفون<input id="tel" type="tel"></label>
+<label>الاستلام<select id="way"><option>توصيل</option><option>استلام شخصي</option></select></label>
+<label id="adl">العنوان (الحي وأقرب معلم)<input id="adr"></label>
+<label>اليوم<input id="date" type="date"></label>
+<label>الوقت<input id="time" type="time"></label>
+<label>الدفع<select id="pay"><option>كاش</option><option>تحويل مصرفي</option></select></label>
+<label>ملاحظات<textarea id="note" rows="2"></textarea></label>
+<div id="dep"></div>
+<p style="color:#b9ab90">الحجز ما يتأكدش إلا بعد دفع العربون (نص قيمة الطلب). قيمة التوصيل مش محسوبة في الإجمالي. بيانات التحويل نبعتوها مع تأكيد الحجز.</p>
+<button class="go" id="send">أرسل الطلب</button>
+<p id="msg"></p>
+</main>
+<div id="bar"><span id="sum"></span><a href="#order">أكمل الحجز</a></div>
+<script>
+const WHATSAPP="218913166106";
+const ARBOUN=0.5;
+const M=[
+["الوجبات (الصحن)","رز مبوخ:25|كسكسي:20|رشدة:20|رز بلاو بالكبدة:25|عصبان (القطعة):5"],
+["المقبلات","لفائف الفلفل باللحم المفروم:6|كرات اللحم:7|الجزيرة:9|رول الدجاج:7|شيش مشوي:8|أصابع الدجاج:8|كفتة دجاج:8|قوارب اللحم:7|قوارب الدجاج:6|ميني تارت:7|رولات التورتيلا:7|سويسرول لحم:9|أنواع شاورما (صحن):8|طاجين لافشكري:9|بطاطا مبطنة:7"],
+["المعجنات والبوريك","بيتزا:2|كروسان:4|خبيزة:3|صفيحة:4|بوريك جبنة:4|بوريك مفروم:5"],
+["الشاورما والبرقر","شاورما دجاج:7|شاورما كبدة:12|برقر لحم:13|برقر دجاج:12"],
+["العصائر الطبيعية (لتر)","عصير مانجا:20|عصير فراولة:18|عصير جوافة:20"],
+["مفرزنات رمضان","البوق الفارغ (50 قطعة):40|خبزة شاورما (50 قطعة):35|خبيزة ماكينة (50 قطعة):30|خبيزة كسكاس (50 قطعة):40|بوريك الجبنة المفرزن (القطعة):4|أصابع الكفتة:5|أسياخ دجاج:7|أسياخ لحم:8"]
+];
+const $=id=>document.getElementById(id),items=[];
+function total(){
+  const t=items.reduce((s,i)=>s+i.p*i.q,0);
+  const dep=Math.ceil(t*ARBOUN);
+  $("sum").textContent="الإجمالي: "+t+" د | العربون: "+dep+" د";
+  $("dep").textContent="الإجمالي: "+t+" د  —  العربون المطلوب (النص): "+dep+" د";
+  return t;
+}
+for(const [title,list] of M){
+  $("menu").insertAdjacentHTML("beforeend","<h2>"+title+"</h2>");
+  for(const s of list.split("|")){
+    const [n,p]=s.split(":"),it={n,p:+p,q:0},row=document.createElement("div");
+    row.className="i";
+    row.innerHTML="<span>"+n+"<small>"+p+" د</small></span><button>+</button><b>0</b><button>−</button>";
+    const [plus,minus]=row.querySelectorAll("button");
+    const set=d=>{it.q=Math.max(0,it.q+d);row.querySelector("b").textContent=it.q;total()};
+    plus.onclick=()=>set(1);
+    minus.onclick=()=>set(-1);
+    items.push(it);
+    $("menu").append(row);
+  }
+}
+total();
+const now=new Date();
+$("date").min=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("way").onchange=()=>$("adl").hidden=$("way").value!=="توصيل";
+$("send").onclick=()=>{
+  const v=id=>$(id).value.trim(),dl=v("way")==="توصيل",t=total();
+  if(!t||!v("name")||!v("tel")||(dl&&!v("adr"))||!v("date")||v("date")<$("date").min||!v("time")){
+    $("msg").textContent="اختار الأصناف وعبي كل البيانات بيوم من اليوم وطالع";
+    return;
+  }
+  const txt=["طلب جديد - Bs Make Appetizers",...items.filter(i=>i.q).map(i=>i.n+" × "+i.q+" = "+i.p*i.q+" د"),"الإجمالي: "+t+" د","العربون (النص): "+Math.ceil(t*ARBOUN)+" د","الاسم: "+v("name"),"التلفون: "+v("tel"),v("way")+(dl?": "+v("adr"):""),"الموعد: "+v("date")+" "+v("time"),"الدفع: "+v("pay"),"ملاحظات: "+v("note")].join("\n");
+  $("msg").textContent="طلبك جاهز. دوس الزر، وبعدها دوس إرسال في واتساب. الحجز يتأكد بعد دفع العربون.";
+  const a=document.createElement("a");
+  a.className="go";
+  a.target="_blank";
+  a.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(txt);
+  a.textContent="أرسل على واتساب";
+  $("msg").append(a);
+};
+</script>
+</body>
+</html>
